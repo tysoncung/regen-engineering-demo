@@ -158,6 +158,10 @@ is the reference for that, and it carries the result that came out of it: an
 implementation that drops every table at startup passes all eighteen of its
 ordinary contract scenarios and one of ten stateful ones.
 
+## Related work
+
+Chad Fowler's [The Phoenix Primitives](https://chadfowler.com/regenerative-software/3mjfruwwuck2d/) (April 2026) makes a closely related case: what defines a system is what you can't delete, and the code can be regenerated from it. I found Fowler's work after I had started this project. This demo is one small, runnable test of that idea, in two languages.
+
 ## Licence
 
 - **Code** (`impl/`, `contracts/`, `verify.mjs`, workflows): MIT, in [LICENSE](LICENSE).
