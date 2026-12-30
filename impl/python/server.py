@@ -406,6 +406,9 @@ def route(method, path, body):
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "regen-python/1.0"
+    # Headers and body go out as two small writes. Without this, each response
+    # waits on the client's delayed acknowledgement.
+    disable_nagle_algorithm = True
 
     def log_message(self, fmt, *args):  # noqa: A003 - suppress per-request logging
         pass

@@ -62,6 +62,12 @@ for (const name of selected) {
     env: { ...process.env, PORT: String(port) },
     stdio: ['ignore', 'ignore', 'inherit'],
   })
+  // Without this a missing runtime (no python3 on the PATH) is an unhandled
+  // error event, and the reader gets a Node stack trace instead of a reason.
+  server.on('error', (e) => {
+    if (e.code === 'ENOENT') console.error(`Could not find "${stack.cmd}", which ${name} needs. Install it, or run one stack: node verify.mjs typescript`)
+    else console.error(`Could not start ${name}: ${e.message}`)
+  })
 
   let code
   try {
