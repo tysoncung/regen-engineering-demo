@@ -1,31 +1,4 @@
-This repository contains two kinds of material, licensed separately.
-
-================================================================
-1. The manifesto text
-================================================================
-
-MANIFESTO.md and any other prose describing the Regen Engineering
-methodology are licensed under the Creative Commons
-Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
-
-You are free to share and adapt this material for any purpose,
-including commercially, provided you give appropriate credit and
-license your derivative work under the same terms.
-
-Full licence text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
-Summary: https://creativecommons.org/licenses/by-sa/4.0/
-
-Copyright (c) 2026 Tyson Cung
-
-
-================================================================
-2. The website source
-================================================================
-
-All source code in this repository (Astro components, configuration,
-styles, and build tooling) is licensed under the MIT Licence.
-
-MIT Licence
+MIT License
 
 Copyright (c) 2026 Tyson Cung
 

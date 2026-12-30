@@ -1,62 +1,61 @@
 # Regen Engineering demo
 
-Two implementations. One contract suite. Same knowledge.
+Delete the code, have a coding agent write it again from the written rules, and check it with the same tests.
 
-This repository exists to make one claim checkable rather than rhetorical:
+![Running the check, deleting one server, and running it again on a newly generated one](docs/demo.gif)
 
-> Knowledge outlives the stack. The same knowledge regenerates into different
-> languages, and one contract suite verifies all of them.
+This repo holds one small customer and orders service, written twice: once in JavaScript for Node, once in Python. Both were generated from the same rules, decisions and API descriptions in the `knowledge` folders. One set of 25 test scenarios checks both, over HTTP only.
+
+It exists to make one claim checkable:
+
+> The same knowledge regenerates into different languages, and one contract suite verifies all of them.
 
 ## Run it
 
-Needs Node 18+ and Python 3.9+. No dependencies to install, on purpose.
+You need Node 18+ and Python 3.9+. There is nothing to install.
 
 ```bash
+git clone https://github.com/tysoncung/regen-engineering-demo
+cd regen-engineering-demo
 node verify.mjs
 ```
 
+It takes a few seconds. No Python? Run `node verify.mjs typescript`.
+
 ```
-============================================================
-typescript  http://127.0.0.1:54123
-============================================================
-PASS  CT-001  Email uniqueness on registration  (4/4)
-PASS  CT-002  Default address invariant  (6/6)
-PASS  CT-003  Deleted customers cannot authenticate  (3/3)
-PASS  CT-010  Orders capture the shipping address  (4/4)
-
-17/17 scenarios passed across 4 contracts
-
-============================================================
-python  http://127.0.0.1:54126
-============================================================
-PASS  CT-001  Email uniqueness on registration  (4/4)
-PASS  CT-002  Default address invariant  (6/6)
-PASS  CT-003  Deleted customers cannot authenticate  (3/3)
-PASS  CT-010  Orders capture the shipping address  (4/4)
-
-17/17 scenarios passed across 4 contracts
-
+25/25 scenarios passed across 6 contracts
+...
 PASS  typescript
 PASS  python
 
 Same knowledge. Same contracts. Different stacks. All green.
 ```
 
-## Run the Regeneration Test yourself
+The folder is called `impl/typescript`, but the code in it is plain JavaScript with no build step.
 
-The claim is only worth something if you can break it:
+## Try to break it
+
+**Break a rule.** Change `ADDRESS_LIMIT = 20` to `50` in `impl/typescript/server.mjs` and run `node verify.mjs` again. Two scenarios in CT-004 fail.
+
+**Delete the code.** This is the real test:
 
 ```bash
 rm -rf impl/python
 ```
 
-Then hand `customer/knowledge/`, `orders/knowledge/`, and `orders/knowledge/overview.md` to any capable coding agent and ask it to produce a Python implementation of that interface. Run `node verify.mjs` again.
+Start a coding agent in an empty folder, so that it can't read the old code or the test runner. Give it three folders:
 
-If it comes back green, the knowledge was sufficient. If it does not, whatever the agent could not work out is your knowledge debt, itemised. That is the whole methodology in one command.
+- `customer/knowledge/`
+- `orders/knowledge/`
+- `knowledge/`, which describes the two endpoints the test runner needs
+
+Ask it for one Python file, standard library only, that listens on `127.0.0.1` on the port in the `PORT` environment variable. Save the result as `impl/python/server.py` and run `node verify.mjs`.
+
+If it passes, the knowledge was enough. If it fails, whatever the agent could not work out is missing from the knowledge. Please open an issue with what it got wrong: that is the most useful contribution there is.
 
 ## The knowledge graph, drawn from its own links
 
-Generated with `regen-graph` from the frontmatter links, not drawn by hand. A rule with no contract pointing at it would render outlined in red, which is the traceability metric made visible.
+Generated with `regen-graph` from the frontmatter links, not drawn by hand. This snapshot is older than BR-011, CT-004 and CT-005, so they are missing from it. A rule with no contract pointing at it would render outlined in red, which is the traceability metric made visible.
 
 ```mermaid
 flowchart LR
@@ -102,9 +101,9 @@ flowchart LR
 ```
 customer/knowledge/     rules, decisions, contracts, overview
 orders/knowledge/       rules, contracts, overview
-knowledge/              vision, shared glossary
+knowledge/              vision, open issues, and the endpoints the tests need
 contracts/run.mjs       the runner: turns contract prose into HTTP calls
-impl/typescript/        generated implementation, Node, no dependencies
+impl/typescript/        generated implementation, plain JavaScript for Node
 impl/python/            generated implementation, stdlib only
 verify.mjs              starts each implementation, runs the same suite
 ```
@@ -131,9 +130,11 @@ Contracts live in the knowledge tree, are versioned as knowledge, and change onl
 
 ## Honest limits
 
-**The contracts under-specify.** 17 scenarios do not prove these two implementations are equivalent, only that nothing contradicts what was specified. Either could carry a resource leak, a quadratic loop, or an injection flaw and still be green. Passing a contract suite is a floor, not a proof.
+**The contracts under-specify.** 25 scenarios do not prove these two implementations are equivalent, only that nothing contradicts what was specified. Either could carry a resource leak, a quadratic loop, or an injection flaw and still be green. Passing a contract suite is a floor, not a proof.
 
 **This domain was chosen to be contract-friendly.** Business rules over an HTTP interface are the easy case, and honestly so. Interface feel, animation, and performance tuning against a specific runtime resist this treatment, which is why the manifesto puts them outside L3.
+
+**The evidence is still thin.** Python has been rebuilt from the knowledge alone, and its lock files record the result. JavaScript has only the one rebuild shown in the clip above, so [ISS-001](knowledge/issues/ISS-001.md) is still open.
 
 **Regeneration is not deterministic.** Two runs produce different code. The standard here is behavioural equivalence under contract, not textual reproduction.
 
@@ -155,8 +156,9 @@ simplification, and it hid the first question anyone asks about a real system.
 [regen-engineering-stateful](https://github.com/tysoncung/regen-engineering-stateful)
 is the reference for that, and it carries the result that came out of it: an
 implementation that drops every table at startup passes all eighteen of its
-ordinary contract scenarios and one of nine stateful ones.
+ordinary contract scenarios and one of ten stateful ones.
 
 ## Licence
 
-MIT for the code, CC BY-SA 4.0 for the knowledge and documentation.
+- **Code** (`impl/`, `contracts/`, `verify.mjs`, workflows): MIT, in [LICENSE](LICENSE).
+- **Knowledge and documentation** (the `knowledge` folders, `docs/`, this README): CC BY-SA 4.0, in [LICENSE-docs](LICENSE-docs).
